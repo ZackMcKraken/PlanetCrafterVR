@@ -1,5 +1,7 @@
 # Planet Crafter VR
 
+[![Planet Crafter VR video](thumbnail.png)](https://www.youtube.com/watch?v=Iu5iqXeYijk)
+
 [Version française](README.fr.md)
 
 Play [The Planet Crafter](https://store.steampowered.com/app/1284190/The_Planet_Crafter/) in VR with motion controllers.
