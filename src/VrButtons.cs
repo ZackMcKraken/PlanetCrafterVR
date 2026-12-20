@@ -36,12 +36,14 @@ namespace PlanetCrafterVR
         private readonly bool[] moveDown = new bool[4];
         private bool bDown, bLongFired, bothDown, recenterFired;
         private float bSince, bothSince, leftClickSeen = -10f, rightClickSeen = -10f;
-        private bool runOn, runClickDown, runClickCombo, shiftDown;
+        private bool runOn, runClickDown, runClickCombo, shiftDown, ctrlDown;
         private bool scrollReady = true, snapReady = true;
 
         internal VrButtons()
         {
             if (Plugin.UseOpenXr) vr = new OpenXrInput(); else vr = new OpenVrInput();
+            Plugin.Patch(HarmonyLib.AccessTools.TypeByName("SpaceCraft.PlayerInputDispatcher"), "IsPressingAccessibilityKey",
+                typeof(VrButtons), null, "ModifierPostfix");
             bool left = Settings.LeftHanded.Value;
             Add(left ? "LT" : "RT", true, MouseLeft);   // mine, interact, build
             Add(left ? "RT" : "LT", true, MouseRight);  // cancel
@@ -73,6 +75,7 @@ namespace PlanetCrafterVR
                 UpdateB();
                 UpdateRecenter();
                 UpdateRun();
+                UpdateBuildMultiple();
                 UpdateSticks();
             }
             Flush();
@@ -88,6 +91,8 @@ namespace PlanetCrafterVR
             }
             ReleaseMove();
             if (shiftDown) { shiftDown = false; Press("LeftShift", false); }
+            if (ctrlDown) { ctrlDown = false; Press("LeftCtrl", false); }
+            modifierHeld = false;
             runOn = false;
             Flush();
         }
@@ -144,6 +149,26 @@ namespace PlanetCrafterVR
             bool lost = want && shiftDown && Keyboard.current != null && !Keyboard.current.leftShiftKey.isPressed;
             if (want != shiftDown || lost) Press("LeftShift", want);
             shiftDown = want;
+        }
+
+        // Grip of the trigger hand held (the other grip is free): Ctrl held, so that the game keeps the same object to build after placing it.
+        private void UpdateBuildMultiple()
+        {
+            float grip = vr.GetAxis(Settings.LeftHanded.Value ? "GripLeft" : "GripRight").x;
+            bool want = Settings.GripBuildMultiple.Value && grip > (ctrlDown ? 0.3f : 0.5f);
+            bool lost = want && ctrlDown && Keyboard.current != null && !Keyboard.current.leftCtrlKey.isPressed;
+            if (want != ctrlDown || lost) Press("LeftCtrl", want);
+            ctrlDown = want;
+            modifierHeld = want;
+        }
+
+        // The game asks here whether Ctrl is held: building again, moving all items of a kind, crafting
+        // again. Answering directly does not depend on the simulated key or on the window focus.
+        private static bool modifierHeld;
+
+        private static void ModifierPostfix(ref bool __result)
+        {
+            if (modifierHeld) __result = true;
         }
 
         private void UpdateSticks()

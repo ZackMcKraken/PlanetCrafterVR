@@ -1,7 +1,5 @@
 # Planet Crafter VR
 
-[![Planet Crafter VR video](thumbnail.png)](https://www.youtube.com/watch?v=Iu5iqXeYijk)
-
 [Version française](README.fr.md)
 
 Play [The Planet Crafter](https://store.steampowered.com/app/1284190/The_Planet_Crafter/) in VR with motion controllers.
@@ -17,6 +15,7 @@ This is a BepInEx plugin that works on top of [UUVR](https://github.com/Raicupar
 - Holds the multi-tool in your hand.
 - Maps all the important actions to controller buttons and sticks.
 - Lets you point at menus with the controller.
+- Follows your head when you lean or crouch.
 - Recenters the view at any time.
 - Plays the intro video on a cinema screen instead of in your face.
 - Removes the blur behind menus, motion blur, the crosshair and the 60 fps limit of the main menu.
@@ -63,17 +62,18 @@ If the plugin disappears after reinstalling or updating UUVR, extract the zip ag
 | B, long press | Pause menu |
 | X | Flashlight |
 | Y | Construction menu |
+| Right grip, held | Build the same object several times without reopening the menu, or move all items of a kind at once (holds Ctrl) |
 | Left stick | Move |
 | Left stick click | Start or stop running |
 | Right stick left / right | Turn |
 | Right stick up / down | Change tool mode, or rotate the object to build |
 | Both sticks held down for 1 second | Recenter the view |
 
-The plugin presses the game's default keyboard keys (WASD, Space, Tab, Escape, F, Q, Shift). If you changed the key bindings in the game, set these back to default.
+The plugin presses the game's default keyboard keys (WASD, Space, Tab, Escape, F, Q, Shift, Ctrl). If you changed the key bindings in the game, set these back to default.
 
 ## Settings
 
-Install **BepInExConfigManager** (also available in Rai Pal) and press **F5** in game to change the settings. If nothing happens, click inside the game window on your monitor first.
+Install **BepInExConfigManager** (also available in Rai Pal) and press **F5** in game to change the settings. The window fills the screen, and the game controls are paused while it is open.
 
 You can also edit `BepInEx\config\zackmckraken.planetcraftervr.cfg` with a text editor while the game is closed.
 
@@ -81,14 +81,16 @@ The most useful ones:
 
 - **Controls > Snap turn**: turn in steps, if smooth turning makes you sick.
 - **Controls > Smooth turn speed**
+- **Head > Head movement range**: how far you can lean, 50 cm by default. If you feel too high, too low or off center, recenter the view.
 - **Aiming > Ray pitch**, **Tool > Tool rotation** and **Tool > Laser rotation**: adapt the aim to your controllers.
 - **Menus > Main menu rotation**: if the planet is not behind the main menu.
+- **Menus > Background opacity** and **Pointer smoothing**: whole numbers from 1 (or 0) to 10.
 
 ## Known limitations
 
 - Only tested on a Pimax Crystal (see above). In OpenXR, controllers are declared as Oculus Touch. Headsets that do not support that profile only get aiming and the trigger.
 - Left handed mode exists but is untested.
-- SteamVR (OpenVR) mode still works as a fallback if you change `Preferred VR APi` in UUVR's settings, but it receives less testing.
+- SteamVR (OpenVR) mode still works as a fallback if you change `Preferred VR APi` in UUVR's settings, but it receives less testing. In that mode, the right grip only builds several times if you bind it to the RB button in SteamVR's controller settings.
 - The character's arms are hidden, and so are the chunks that fly to the tool while mining.
 - Multiplayer is untested.
 - A game or UUVR update can break the plugin.
@@ -96,7 +98,7 @@ The most useful ones:
 ## Troubleshooting
 
 - **Some buttons or the recentering do nothing:** check that both controllers are on and tracked. The log should contain `Left controller found` and `Right controller found`.
-- **F5 does nothing:** click inside the game window on your monitor first.
+- **F5 does nothing:** put the headset on, or click inside the game window on your monitor first.
 - **Nothing in the headset:** start the game from Rai Pal, and check that UUVR works without this plugin.
 
 ## Reporting a problem

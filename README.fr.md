@@ -15,6 +15,7 @@ C'est un plugin BepInEx qui complète [UUVR](https://github.com/Raicuparta/uuvr)
 - Tenir le multi-outil dans la main.
 - Utiliser toutes les actions importantes avec les boutons et les sticks.
 - Pointer les menus avec la manette.
+- Se pencher ou s'accroupir pour de vrai.
 - Recentrer la vue à tout moment.
 - Voir la vidéo d'introduction sur un écran de cinéma, et non collée au visage.
 - Retirer le flou derrière les menus, le flou de mouvement, le viseur central et la limite de 60 images par seconde du menu d'accueil.
@@ -61,17 +62,18 @@ Si le plugin disparaît après une réinstallation ou une mise à jour d'UUVR, e
 | B, appui long | Menu pause |
 | X | Lampe |
 | Y | Menu de construction |
+| Grip droit, maintenu | Construire plusieurs fois le même objet sans rouvrir le menu, ou transférer d'un coup tous les objets identiques (maintient Ctrl) |
 | Stick gauche | Se déplacer |
 | Clic du stick gauche | Commencer ou arrêter de courir |
 | Stick droit gauche / droite | Tourner |
 | Stick droit haut / bas | Changer le mode de l'outil, ou tourner l'objet à construire |
 | Les deux sticks enfoncés pendant 1 seconde | Recentrer la vue |
 
-Le plugin appuie sur les touches de clavier par défaut du jeu (positions WASD, Espace, Tab, Échap, F, Q, Maj). Si vous avez changé les touches dans le jeu, remettez celles-ci par défaut.
+Le plugin appuie sur les touches de clavier par défaut du jeu (positions WASD, Espace, Tab, Échap, F, Q, Maj, Ctrl). Si vous avez changé les touches dans le jeu, remettez celles-ci par défaut.
 
 ## Réglages
 
-Installez **BepInExConfigManager** (aussi disponible dans Rai Pal) et appuyez sur **F5** en jeu. Si rien ne se passe, cliquez d'abord dans la fenêtre du jeu sur votre écran. Les réglages sont en anglais.
+Installez **BepInExConfigManager** (aussi disponible dans Rai Pal) et appuyez sur **F5** en jeu. La fenêtre remplit l'écran, et les commandes du jeu sont en pause tant qu'elle est ouverte. Les réglages sont en anglais.
 
 Vous pouvez aussi modifier `BepInEx\config\zackmckraken.planetcraftervr.cfg` avec un éditeur de texte, jeu fermé.
 
@@ -79,14 +81,16 @@ Les plus utiles :
 
 - **Controls > Snap turn** : tourner par crans, si la rotation continue donne la nausée.
 - **Controls > Smooth turn speed** : vitesse de rotation.
+- **Head > Head movement range** : jusqu'où l'on peut se pencher, 50 cm par défaut. Si vous êtes trop haut, trop bas ou décalé, recentrez la vue.
 - **Aiming > Ray pitch**, **Tool > Tool rotation** et **Tool > Laser rotation** : adapter la visée à vos manettes.
 - **Menus > Main menu rotation** : si la planète n'est pas derrière le menu d'accueil.
+- **Menus > Background opacity** et **Pointer smoothing** : nombres entiers de 1 (ou 0) à 10.
 
 ## Limites connues
 
 - Testé seulement sur un Pimax Crystal (voir plus haut). En OpenXR, les manettes sont déclarées comme des Oculus Touch. Les casques qui n'acceptent pas ce profil n'auront que la visée et la gâchette.
 - Le mode gaucher existe mais n'a pas été testé.
-- Le mode SteamVR (OpenVR) reste une solution de secours, en changeant `Preferred VR APi` dans les réglages d'UUVR, mais il est moins testé.
+- Le mode SteamVR (OpenVR) reste une solution de secours, en changeant `Preferred VR APi` dans les réglages d'UUVR, mais il est moins testé. Dans ce mode, le grip droit ne sert à construire plusieurs fois que si vous l'associez au bouton RB dans les réglages de manettes de SteamVR.
 - Les bras du personnage sont masqués, ainsi que les morceaux qui volent vers l'outil pendant le minage.
 - Le multijoueur n'a pas été testé.
 - Une mise à jour du jeu ou d'UUVR peut casser le plugin.
@@ -94,7 +98,7 @@ Les plus utiles :
 ## En cas de problème
 
 - **Des boutons ou le recentrage ne répondent pas :** vérifiez que les deux manettes sont allumées et suivies. Le journal doit contenir `Left controller found` et `Right controller found`.
-- **F5 ne fait rien :** cliquez d'abord dans la fenêtre du jeu sur votre écran.
+- **F5 ne fait rien :** mettez le casque, ou cliquez d'abord dans la fenêtre du jeu sur votre écran.
 - **Rien dans le casque :** lancez le jeu depuis Rai Pal, et vérifiez qu'UUVR fonctionne sans ce plugin.
 
 ## Signaler un problème

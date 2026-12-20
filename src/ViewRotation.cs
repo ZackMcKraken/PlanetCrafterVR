@@ -46,6 +46,7 @@ namespace PlanetCrafterVR
                 Component c = o as Component;
                 if (c != null && c.gameObject.scene.IsValid()) { menu = false; break; }
             }
+            if (menu != inMainMenu) HeadPosition.Reset();
             inMainMenu = menu;
         }
 
@@ -75,9 +76,11 @@ namespace PlanetCrafterVR
             if (e.x != 0f) cam.localEulerAngles = new Vector3(0f, e.y, e.z);
         }
 
-        // Makes the direction the headset is facing the forward direction of the game.
+        // Makes the direction the headset is facing the forward direction of the game, and puts your head
+        // back at the position of the game camera.
         internal static void Recenter()
         {
+            HeadPosition.Reset();
             Camera vr = null;
             foreach (Camera c in Camera.allCameras)
                 if (c != null && c.stereoEnabled && (vr == null || c.name == "VrChildCamera")) vr = c;

@@ -4,8 +4,6 @@
 // A dot, updated right before rendering, replaces the mouse arrow, which lags a few frames behind.
 using System;
 using System.Reflection;
-using BepInEx;
-using BepInEx.Bootstrap;
 using HarmonyLib;
 using UnityEngine;
 using Mouse = UnityEngine.InputSystem.Mouse;
@@ -14,7 +12,6 @@ namespace PlanetCrafterVR
 {
     internal class MenuPointer
     {
-        private const string ConfigManagerGuid = "com.sinai.BepInExConfigManager";
         private static bool dotVisible;
         private static Texture2D blankCursor;
 
@@ -27,8 +24,6 @@ namespace PlanetCrafterVR
         private Vector2 smooth;
         private bool smoothValid, errorLogged;
         private Vector2 lastScreen = new Vector2(-1f, -1f);
-        private bool configManagerSearched;
-        private PropertyInfo configManagerOpen;
 
         internal MenuPointer()
         {
@@ -44,7 +39,7 @@ namespace PlanetCrafterVR
             bool panelVisible = menuOpen && panel != null && panel.gameObject.activeInHierarchy;
             UpdateBackdrop(panelVisible && Settings.MenuBackdrop.Value);
             if (!panelVisible || !Settings.MenuPointer.Value) return;
-            if (ConfigManagerOpen()) return; // leave the real mouse alone in the F5 window
+            if (ConfigWindow.Open) return; // leave the real mouse alone in the F5 window
             Vector3 o, d;
             if (HandAim.TryGetRay(out o, out d)) activeFrame = Time.frameCount; // continued in OnBeforeRender
         }
@@ -95,7 +90,7 @@ namespace PlanetCrafterVR
         // Strong when the hand is almost still, almost none when it moves fast.
         private Vector2 Smooth(Vector2 uv)
         {
-            float s = Mathf.Clamp01(Settings.MenuSmoothing.Value);
+            float s = Mathf.Clamp01(Settings.MenuSmoothing.Value / 10f);
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0.001f, 0.1f);
             if (!smoothValid || s <= 0f) { smooth = uv; smoothValid = true; return uv; }
             float speed = (uv - smooth).magnitude / dt;
@@ -176,12 +171,12 @@ namespace PlanetCrafterVR
                 r.receiveShadows = false;
             }
             if (backdrop.transform.parent != panel) backdrop.transform.SetParent(panel, false);
-            float size = 1f + Settings.MenuBackdropMargin.Value;
+            float size = 1f + Mathf.Clamp(Settings.MenuBackdropMargin.Value, 0, 10) / 10f;
             backdrop.transform.localPosition = Vector3.zero;
             backdrop.transform.localRotation = Quaternion.identity;
             backdrop.transform.localScale = new Vector3(size, size, 1f);
             backdrop.layer = panel.gameObject.layer;
-            backdropMaterial.color = new Color(0f, 0f, 0f, Settings.MenuBackdropOpacity.Value);
+            backdropMaterial.color = new Color(0f, 0f, 0f, Mathf.Clamp(Settings.MenuBackdropOpacity.Value, 1, 10) / 10f);
             Renderer pr = panel.GetComponent<Renderer>();
             int queue = pr != null && pr.sharedMaterial != null ? pr.sharedMaterial.renderQueue : 5000;
             backdropMaterial.renderQueue = queue - 1; // drawn just before the menu
@@ -200,25 +195,6 @@ namespace PlanetCrafterVR
             }
             Cursor.SetCursor(blankCursor, Vector2.zero, CursorMode.ForceSoftware);
             return false;
-        }
-
-        // Is the F5 settings window (BepInExConfigManager) open?
-        private bool ConfigManagerOpen()
-        {
-            if (!configManagerSearched)
-            {
-                configManagerSearched = true;
-                if (Chainloader.PluginInfos.ContainsKey(ConfigManagerGuid))
-                {
-                    Type ui = AccessTools.TypeByName("ConfigManager.UI.UIManager");
-                    PropertyInfo p = ui != null ? AccessTools.Property(ui, "ShowMenu") : null;
-                    MethodInfo get = p != null ? p.GetGetMethod(true) : null;
-                    if (get != null && get.IsStatic) configManagerOpen = p;
-                }
-            }
-            if (configManagerOpen == null) return false;
-            try { return (bool)configManagerOpen.GetValue(null, null); }
-            catch { return false; }
         }
     }
 }

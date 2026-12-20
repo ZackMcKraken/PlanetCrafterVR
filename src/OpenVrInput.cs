@@ -126,6 +126,9 @@ namespace PlanetCrafterVR
         public Vector2 GetAxis(string action)
         {
             if (!ready) return Vector2.zero;
+            // UUVR's SteamVR actions have no grip, only the bumpers LB and RB, which the player can bind to the
+            // grips in SteamVR's controller settings.
+            if (action == "GripLeft" || action == "GripRight") return new Vector2(GetButton(action == "GripLeft" ? "LB" : "RB") ? 1f : 0f, 0f);
             AnalogData d = new AnalogData();
             getAnalog(Handle(action), ref d, (uint)Marshal.SizeOf(typeof(AnalogData)), 0);
             return d.Active ? new Vector2(d.X, d.Y) : Vector2.zero;

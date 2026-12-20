@@ -20,13 +20,14 @@ namespace PlanetCrafterVR
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "zackmckraken.planetcraftervr";
-        public const string Version = "1.0.0";
+        public const string Version = "1.2.0";
 
         internal static ManualLogSource Log;
         internal static bool UseOpenXr; // false: OpenVR / SteamVR
 
         private static Harmony harmony;
         private VrButtons buttons;
+        private ConfigWindow configWindow;
         private MenuPointer menuPointer;
         private ToolInHand toolInHand;
         private XrIsolation isolation;
@@ -46,10 +47,12 @@ namespace PlanetCrafterVR
 
             HandAim.Install();
             ViewRotation.Install();
+            HeadPosition.Install();
             GameTweaks.Install();
             IntroScreen.Install();
 
             buttons = new VrButtons();
+            configWindow = new ConfigWindow();
             menuPointer = new MenuPointer();
             toolInHand = new ToolInHand();
             isolation = new XrIsolation();
@@ -66,6 +69,7 @@ namespace PlanetCrafterVR
             uiClearFix.Update();
             menuBlur.Update();
             isolation.Update();
+            configWindow.Update();
             menuPointer.Update();
             if (Settings.UseButtons.Value) buttons.Update();
             else buttons.ReleaseAll();

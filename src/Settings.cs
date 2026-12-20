@@ -10,14 +10,18 @@ namespace PlanetCrafterVR
         internal static ConfigEntry<bool> SetUpUuvr;
         internal static ConfigEntry<bool> AimWithHand, LeftHanded, LockPitch, HideCrosshair;
         internal static ConfigEntry<float> RayPitch, MainMenuYaw;
+        internal static ConfigEntry<bool> HeadMovement;
+        internal static ConfigEntry<int> HeadRange;
         internal static ConfigEntry<bool> ShowLaser;
         internal static ConfigEntry<float> LaserLength;
         internal static ConfigEntry<bool> ToolInHand, HideArms, HideMinedRocks;
         internal static ConfigEntry<Vector3> ToolOffset, ToolRotation, LaserRotation, LaserOffset;
-        internal static ConfigEntry<bool> UseButtons, UseSticks, RunToggle, SnapTurn;
+        internal static ConfigEntry<bool> UseButtons, UseSticks, RunToggle, SnapTurn, GripBuildMultiple;
         internal static ConfigEntry<float> SmoothTurnSpeed, SnapTurnSize, BuildRotationStep;
-        internal static ConfigEntry<bool> MenuPointer, MenuDot, MenuBackdrop, DisableMenuBlur, RemoveFrameCap;
-        internal static ConfigEntry<float> MenuSmoothing, MenuBackdropOpacity, MenuBackdropMargin;
+        internal static ConfigEntry<bool> MenuPointer, MenuDot, MenuBackdrop, SettingsWindowFixes, DisableMenuBlur, RemoveFrameCap;
+        // Whole numbers from 0 or 1 to 10: decimals are awkward to type, and a comma typed as the decimal
+        // separator (French and many other languages) is not accepted.
+        internal static ConfigEntry<int> MenuSmoothing, MenuBackdropOpacity, MenuBackdropMargin;
         internal static ConfigEntry<bool> IntroScreen;
         internal static ConfigEntry<float> IntroDistance, IntroWidth;
 
@@ -36,6 +40,11 @@ namespace PlanetCrafterVR
                 "Mouse and stick only turn left and right. Look up and down with your head.");
             HideCrosshair = c.Bind("Aiming", "Hide crosshair", true,
                 "Hides the crosshair in the center of the view, not needed with the laser.");
+
+            HeadMovement = c.Bind("Head", "Head movement", true,
+                "Leaning and crouching move your view in the game. Off: the world follows your head.");
+            HeadRange = c.Bind("Head", "Head movement range (cm)", 50, new ConfigDescription(
+                "How far you can lean in any direction before the world follows you.", new AcceptableValueRange<int>(10, 150)));
 
             ShowLaser = c.Bind("Laser", "Show laser", true, "Shows a line where you aim.");
             LaserLength = c.Bind("Laser", "Laser length (m)", 4f, "Length of the laser.");
@@ -59,6 +68,8 @@ namespace PlanetCrafterVR
             UseSticks = c.Bind("Controls", "Use sticks", true, "Left stick moves, right stick turns and scrolls.");
             RunToggle = c.Bind("Controls", "Toggle run", true,
                 "On: click the left stick to start or stop running. Off: run while the stick is held down.");
+            GripBuildMultiple = c.Bind("Controls", "Grip builds several times", true,
+                "Holding the right grip holds Ctrl, the game's key to place the same object again or move all items of a kind.");
             SnapTurn = c.Bind("Controls", "Snap turn", false, "Turn in steps, more comfortable if you get motion sick.");
             SmoothTurnSpeed = c.Bind("Controls", "Smooth turn speed", 2500f, "Higher turns faster.");
             SnapTurnSize = c.Bind("Controls", "Snap turn size", 300f, "Higher turns more per step.");
@@ -67,10 +78,16 @@ namespace PlanetCrafterVR
 
             MenuPointer = c.Bind("Menus", "Point at menus", true, "The mouse cursor follows your controller in menus.");
             MenuDot = c.Bind("Menus", "Show dot", true, "Shows a dot where you point instead of the delayed mouse arrow.");
-            MenuSmoothing = c.Bind("Menus", "Pointer smoothing (0 to 1)", 0.5f, "Reduces hand shake. 0 is direct, 1 is very steady.");
+            MenuSmoothing = c.Bind("Menus", "Pointer smoothing (0 to 10)", 5, new ConfigDescription(
+                "Reduces hand shake. 0 is direct, 10 is very steady.", new AcceptableValueRange<int>(0, 10)));
             MenuBackdrop = c.Bind("Menus", "Dark background", true, "Adds a dark background behind menus, for readability.");
-            MenuBackdropOpacity = c.Bind("Menus", "Background opacity (0 to 1)", 0.6f, "0 is invisible, 1 is black.");
-            MenuBackdropMargin = c.Bind("Menus", "Background margin", 0f, "Makes the background larger than the menu (0.1 is 10 percent).");
+            MenuBackdropOpacity = c.Bind("Menus", "Background opacity (1 to 10)", 8, new ConfigDescription(
+                "1 is almost invisible, 10 is black.", new AcceptableValueRange<int>(1, 10)));
+            MenuBackdropMargin = c.Bind("Menus", "Background margin (0 to 10)", 0, new ConfigDescription(
+                "Makes the background larger than the menu, by 10 percent per step. 0 is the size of the menu.",
+                new AcceptableValueRange<int>(0, 10)));
+            SettingsWindowFixes = c.Bind("Menus", "Improve settings window", true,
+                "The F5 window opens without clicking in the game first, fills the screen and pauses the game controls.");
             DisableMenuBlur = c.Bind("Menus", "Disable blur", true,
                 "Removes the depth of field and motion blur that make the headset image blurry. Restart after changing this.");
             RemoveFrameCap = c.Bind("Menus", "Remove frame rate limit", true,

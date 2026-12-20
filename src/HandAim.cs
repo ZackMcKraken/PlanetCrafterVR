@@ -64,15 +64,14 @@ namespace PlanetCrafterVR
         private static bool TryGetHandPose(out Vector3 pos, out Quaternion rot)
         {
             pos = Vector3.zero; rot = Quaternion.identity;
-            InputDevice head = InputDevices.GetDeviceAtXRNode(XRNode.Head);
             InputDevice hand = InputDevices.GetDeviceAtXRNode(Settings.LeftHanded.Value ? XRNode.LeftHand : XRNode.RightHand);
-            Vector3 headPos, handPos; Quaternion handRot;
-            if (!head.isValid || !hand.isValid) return false;
-            if (!head.TryGetFeatureValue(CommonUsages.devicePosition, out headPos)) return false;
+            Vector3 origin, handPos; Quaternion handRot;
+            if (!hand.isValid) return false;
+            if (!HeadPosition.TryGetOrigin(out origin)) return false;
             if (!hand.TryGetFeatureValue(CommonUsages.devicePosition, out handPos)) return false;
             if (!hand.TryGetFeatureValue(CommonUsages.deviceRotation, out handRot)) return false;
             Quaternion trackingToWorld = camRot * Quaternion.Euler(0f, ViewRotation.TotalYaw, 0f);
-            pos = camPos + trackingToWorld * (handPos - headPos);
+            pos = camPos + trackingToWorld * (handPos - origin);
             rot = trackingToWorld * handRot * Quaternion.Euler(Settings.RayPitch.Value, 0f, 0f);
             return true;
         }

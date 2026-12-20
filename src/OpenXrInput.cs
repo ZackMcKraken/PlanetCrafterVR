@@ -172,6 +172,8 @@ namespace PlanetCrafterVR
             {
                 case "RT": return new Vector2(Trigger(right), 0f);
                 case "LT": return new Vector2(Trigger(left), 0f);
+                case "GripRight": return new Vector2(Grip(right), 0f);
+                case "GripLeft": return new Vector2(Grip(left), 0f);
                 case "StickLeft": return Stick(left);
                 case "StickRight": return Stick(right);
             }
@@ -189,6 +191,13 @@ namespace PlanetCrafterVR
             float v;
             if (d.isValid && d.TryGetFeatureValue(CommonUsages.trigger, out v)) return v;
             return Button(d, CommonUsages.triggerButton) ? 1f : 0f;
+        }
+
+        private static float Grip(InputDevice d)
+        {
+            float v;
+            if (d.isValid && d.TryGetFeatureValue(CommonUsages.grip, out v)) return v;
+            return Button(d, CommonUsages.gripButton) ? 1f : 0f;
         }
 
         private static Vector2 Stick(InputDevice d)
